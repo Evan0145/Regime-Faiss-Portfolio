@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regime-Faiss · 台股歷史相似盤勢檢索 | Evan0145</title>
+<meta name="description" content="用歷史案例檢視台股相似行情的後續走勢。觀看操作影片、AI 問答與 677 個查詢日的回測結果。">
+<style>
+*{box-sizing:border-box}html{background:#111916;color:#f5f1e6;scroll-padding-top:20px}body{margin:auto;width:min(90%,1180px);font:16px/1.8 'Microsoft JhengHei',sans-serif}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:.35em}header,nav,footer,.meta{display:flex;align-items:center;justify-content:space-between;gap:24px}header{height:84px;border-bottom:1px solid #3e4e46}header a:first-child{font:bold 20px Georgia,serif}nav,footer,.meta{color:#b8cabf;font-size:14px}nav a:first-child{font:inherit}main{padding-top:62px}h1,h2{font-family:Georgia,'Noto Serif TC','PMingLiU',serif;line-height:1.28;margin:12px 0 20px}h1{font-size:clamp(34px,4vw,60px)}h2{font-size:clamp(26px,3vw,38px)}.label{color:#89d3ae;font:600 13px/1.5 monospace;letter-spacing:.12em}.hero,.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:5%;align-items:center}p{color:#c6d1c9;margin:0 0 20px}video{display:block;width:100%;background:#171714;border:1px solid #46554c;border-radius:6px}figure{margin:0;min-width:0}figcaption{color:#b8cabf;font-size:14px;margin-top:10px}.play{display:inline-block;border:0;border-radius:4px;padding:12px 22px;background:#9edabb;color:#0e2118;font:bold 16px sans-serif;cursor:pointer}.play:hover{background:#b6e7ce}.line{display:flex;align-items:end;gap:5px;height:36px}.line i{background:#9edabb;height:50%;width:5px}.line i:nth-child(2){height:80%}.line i:nth-child(3){height:34%}.line i:last-child{height:92%}.logo{display:flex;align-items:center;gap:14px}.logo .line{height:22px}section{padding:55px 0;border-bottom:1px solid #3e4e46}section:first-child{padding-top:0}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:28px}article{border-top:2px solid #628673;padding-top:18px}h3{margin:4px 0 12px;font-size:21px}article p{margin:0}.chart{padding:26px 30px;background:#1c2924;border-radius:6px}.bar{height:13px;background:#90d8b1;margin:8px 0 20px}.bar.second{background:#efbd7b;margin-bottom:12px}.meta{font-size:16px;color:#eee}.meta b{font:600 21px monospace}.note{font-size:14px;margin:0;color:#b9c9be}footer{padding:26px 0 50px;flex-wrap:wrap}summary{cursor:pointer;color:#a4dfbc;margin:20px 0}details img{max-width:100%;height:auto}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #efbd7b;outline-offset:4px}
+@media(max-width:900px){.hero,.grid,.cols{grid-template-columns:1fr;gap:24px}main{padding-top:36px}section{padding:36px 0}header{height:68px}nav{gap:14px}header a:first-child{font-size:17px}.chart{padding:20px}footer{gap:8px}.logo{gap:8px}nav a:first-child{display:none}}
+</style>
+<header><a class="logo" href="#top"><span class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Regime-Faiss</a><nav><a href="#demo">操作展示</a><a href="#design">系統設計</a><a href="#results">回測結果</a></nav></header>
+<main id="top">
+<section class="hero" id="demo">
+<div><div class="label">EVAN0145　/　金融資料應用</div>
+<h1>台股歷史<br>相似盤勢檢索</h1>
+<p>兩段行情看起來很像，接下來也會走得一樣嗎？選一個交易日，找出相似案例，對照之後的報酬與期間最大跌幅。</p>
+<button class="play" id="play">▶　觀看操作影片　01:18</button></div>
+<figure><video controls playsinline preload="none" poster="preview.png" src="demo.mp4" aria-label="繁中字幕操作影片，使用合成行情"></video>
+<figcaption>合成行情展示 · 繁中字幕 · AI 問答為預先生成的範例</figcaption>
+<details><summary>放大檢視操作畫面</summary><a href="preview.png"><img loading="lazy" src="preview.png" alt="模擬案例中 10 段有 7 段上漲，右圖顯示走勢差異"></a></details></figure>
+</section>
+<section id="design"><div class="label">01　/　系統設計</div><h2>從歷史行情到案例解讀</h2>
+<div class="cols">
+<article><div class="label">SQLITE · PANDAS</div><h3>整理每日行情</h3><p>整合還原價格、市場廣度及籌碼。更新時先驗證候選索引，切換失敗可復原。</p></article>
+<article><div class="label">NUMPY · FAISS</div><h3>找出相似片段</h3><p>在「只看過去」模式，限制可用的歷史資料，排除重疊案例，再把相似片段與全部可用歷史並列。</p></article>
+<article><div class="label">STREAMLIT · LLM</div><h3>對照風險與事件</h3><p>用疊圖與分布圖看出差異。正式系統把檢索結果、事件和統計交給語言模型，產生繁體中文解讀。</p></article>
+</div></section>
+<section class="grid" id="results"><div><div class="label">02　/　正式行情回測</div><h2>相似案例能改善預測嗎？</h2>
+<p>這次沒有。2013 至 2026 年間的 677 個查詢日中，相似片段的機率預測誤差高於歷史基準。因此系統保留個別案例和整體分布，供使用者比較風險。</p>
+<p class="note">每隔 5 個交易日查詢一次，20 日觀察區間會重疊。結果僅適用於本次設定，不能視為 677 次獨立實驗。</p></div>
+<div class="chart"><h3>20 日上漲機率 · Brier 分數</h3>
+<div class="meta">歷史全部 <b>0.2330</b></div><div class="bar" style="width:77.6667%"></div>
+<div class="meta">相似片段 <b>0.2530</b></div><div class="bar second" style="width:84.3333%"></div>
+<p class="note">圖示範圍 0 到 0.30，分數越低表示誤差越小。</p></div></section>
+</main>
+<footer><a href="https://github.com/Evan0145/Regime-Faiss-Portfolio">Evan0145　/　GitHub ↗</a><span>72 項本機測試通過 · 核心程式與正式資料未公開</span></footer>
+<script>
+const film=document.querySelector('video');
+const button=document.getElementById('play');
+button.onclick=()=>{if(film.paused){film.play().catch(()=>{film.focus()});film.scrollIntoView({block:'nearest'})}else film.pause()};
+film.onplay=()=>button.textContent='Ⅱ　暫停影片';
+film.onpause=()=>button.textContent=film.ended?'▶　重新播放':'▶　繼續觀看';
+</script>
+</html>
