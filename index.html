@@ -11,8 +11,17 @@
 .play{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:112px;height:48px}
 .play::before{content:"";width:0;height:0;border-block:7px solid transparent;border-left:12px solid currentColor}
 .play.playing::before{width:4px;height:14px;border-block:0;border-inline:4px solid currentColor}
+.choose{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 22px}
+.choose button{font:inherit;font-size:15px;color:#c6d1c9;border:1px solid #53675d;border-radius:4px;background:transparent;padding:6px 0;cursor:pointer}
+.choose button[aria-pressed=true]{background:#9edabb;color:#0e2118;font-weight:700}
+.choose button:hover{border-color:#9edabb}
+.metric .bar{height:9px;margin:4px 0 14px;background:#729287}
+.metric h3+.meta+.bar{background:#9edabb}
+.metric .take{margin:12px 0 0;color:#f5f1e6;min-height:3.6em}
+@media(max-width:560px){.choose{grid-template-columns:repeat(2,1fr)}.metric h3{font-size:18px}nav{gap:10px;font-size:13px}}
+@media(max-width:480px){nav a[href="#design"]{display:none}}
 </style>
-<header><a class="logo" href="#top"><span class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Regime-Faiss</a><nav><a href="#demo">操作展示</a><a href="#design">系統設計</a><a href="#results">回測結果</a></nav></header>
+<header><a class="logo" href="#top"><span class="line" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Regime-Faiss</a><nav><a href="#demo">操作展示</a><a href="#design">系統設計</a><a href="#retrieval">檢索效果</a><a href="#results">預測回測</a></nav></header>
 <main id="top">
 <section class="hero" id="demo">
 <div><div class="label">EVAN0145　/　金融資料應用</div>
@@ -29,7 +38,43 @@
 <article><div class="label">NUMPY · FAISS</div><h3>找出相似片段</h3><p>在「只看過去」模式，限制可用的歷史資料，排除重疊案例，再把相似片段與全部可用歷史並列。</p></article>
 <article><div class="label">STREAMLIT · LLM</div><h3>對照風險與事件</h3><p>用疊圖與分布圖看出差異。正式系統把檢索結果、事件和統計交給語言模型，產生繁體中文解讀。</p></article>
 </div></section>
-<section class="grid" id="results"><div><div class="label">02　/　正式行情回測</div><h2>相似案例能改善預測嗎？</h2>
+<section class="grid" id="retrieval">
+<div><div class="label">02　/　正式行情實驗</div><h2>找到的案例，哪裡像？</h2>
+<p>如果只想找形狀最像的價格線，單看走勢就夠了。若還想知道當時有多少股票站上月線、外資買賣方向是否相近，就需要比較更多市場資訊。</p>
+<p>以 677 個查詢日為例，每次取 10 個歷史片段。切換指標，比較各方法找到的案例和查詢日差多少。<strong>差距越小，表示該項越接近。</strong></p>
+<p class="note">價格、廣度和外資都是搜尋線索。這些分數衡量資料相似度，無法取代研究員的相關性評分。</p>
+<details><summary>實驗條件與限制</summary><p class="note">2013–2026 年，每 5 個交易日查詢一次。只用截至查詢日的資料估計尺度，候選片段須已有後續結果，並排除重疊候選。隨機組每次重抽 20 組。逐項計算絕對差後取平均，觀察期為 20 個交易日。廣度採期末站上月線比例，外資與日內振幅採期間平均。價格線比較各日相對首日的漲跌幅。指標間不可直接比較長條長度。</p></details></div>
+<div class="chart"><div class="choose" role="group" aria-label="選擇比較指標"><button type="button" aria-controls="chart-breadth" aria-pressed="true">市場廣度</button><button type="button" aria-controls="chart-foreign" aria-pressed="false">外資流向</button><button type="button" aria-controls="chart-path" aria-pressed="false">價格走勢</button><button type="button" aria-controls="chart-amp" aria-pressed="false">日內振幅</button></div>
+<div aria-live="polite"><div id="chart-breadth" class="metric" ><h3>市場廣度 · 平均差距（百分點）</h3>
+<div class="meta">完整模型<b>7.217</b></div><div class="bar" style="width:28.867%"></div>
+<div class="meta">只看走勢<b>16.788</b></div><div class="bar" style="width:67.151%"></div>
+<div class="meta">只看漲跌幅<b>17.854</b></div><div class="bar" style="width:71.417%"></div>
+<div class="meta">隨機抽樣<b>24.381</b></div><div class="bar" style="width:97.523%"></div>
+<p class="note">比較站上月線的股票比例。本圖尺度為 0 至 25。</p><p class="take">完整模型與查詢日的差距比只看走勢小 57.0%。</p></div>
+<div id="chart-foreign" class="metric" hidden><h3>外資流向 · 平均差距（百分點）</h3>
+<div class="meta">完整模型<b>1.316</b></div><div class="bar" style="width:32.899%"></div>
+<div class="meta">只看走勢<b>2.361</b></div><div class="bar" style="width:59.033%"></div>
+<div class="meta">只看漲跌幅<b>2.450</b></div><div class="bar" style="width:61.256%"></div>
+<div class="meta">隨機抽樣<b>3.287</b></div><div class="bar" style="width:82.177%"></div>
+<p class="note">比較外資淨買占成交額的比例。本圖尺度為 0 至 4。</p><p class="take">完整模型與查詢日的差距比只看走勢小 44.3%。</p></div>
+<div id="chart-path" class="metric" hidden><h3>價格走勢 · 平均差距（百分點）</h3>
+<div class="meta">完整模型<b>1.552</b></div><div class="bar" style="width:38.806%"></div>
+<div class="meta">只看走勢<b>0.975</b></div><div class="bar" style="width:24.371%"></div>
+<div class="meta">只看漲跌幅<b>2.137</b></div><div class="bar" style="width:53.425%"></div>
+<div class="meta">隨機抽樣<b>3.893</b></div><div class="bar" style="width:97.316%"></div>
+<p class="note">比較從第一天起算的累積漲跌幅。本圖尺度為 0 至 4。</p><p class="take">單看價格線，純走勢方法最貼近。完整模型比隨機抽樣少 60.1% 的差距。</p></div>
+<div id="chart-amp" class="metric" hidden><h3>日內振幅 · 平均差距（百分點）</h3>
+<div class="meta">完整模型<b>0.251</b></div><div class="bar" style="width:25.120%"></div>
+<div class="meta">只看走勢<b>0.250</b></div><div class="bar" style="width:24.972%"></div>
+<div class="meta">只看漲跌幅<b>0.394</b></div><div class="bar" style="width:39.372%"></div>
+<div class="meta">隨機抽樣<b>0.458</b></div><div class="bar" style="width:45.841%"></div>
+<p class="note">比較每日高低價差占收盤價的比例。本圖尺度為 0 至 1。</p><p class="take">振幅未直接用於搜尋。完整模型與純走勢的表現接近。</p></div></div></div></section>
+<section id="checks"><div class="label">03　/　驗證結果</div><h2>搜尋、速度與解讀</h2><div class="cols">
+<article><div class="label">檢索一致性</div><h3>677 / 677 次</h3><p>另用 NumPy 重算，前十名和順序均與 FAISS 一致。這項檢查確認程式算對了，無法判斷案例對人是否有用。</p></article>
+<article><div class="label">本機搜尋耗時</div><h3>中位數 90 毫秒</h3><p>暖機後的 677 次查詢，95% 在約 164 毫秒內完成。包含篩選與統計，不含網頁、初次載入與 AI。尚未量測人工節省時間。</p></article>
+<article><div class="label">AI 範例核對</div><h3>72 個百分比</h3><p>逐項核對 16 則預生成回答中的百分比，與原始統計吻合。這項測試只涵蓋固定範例，不能代表即時模型正確率。</p></article>
+</div></section>
+<section class="grid" id="results"><div><div class="label">04　/　正式行情回測</div><h2>相似案例能改善預測嗎？</h2>
 <p>這次沒有。2013 至 2026 年間的 677 個查詢日中，相似片段的機率預測誤差高於歷史基準。因此系統保留個別案例和整體分布，供使用者比較風險。</p>
 <p class="note">每隔 5 個交易日查詢一次，20 日觀察區間會重疊。結果僅適用於本次設定，不能視為 677 次獨立實驗。</p></div>
 <div class="chart"><h3>20 日上漲機率 · Brier 分數</h3>
@@ -37,8 +82,16 @@
 <div class="meta">相似片段 <b>0.2530</b></div><div class="bar second" style="width:84.3333%"></div>
 <p class="note">圖示範圍 0 到 0.30，分數越低表示誤差越小。</p></div></section>
 </main>
-<footer><a href="https://github.com/Evan0145/Regime-Faiss-Portfolio">Evan0145　/　GitHub ↗</a><span>72 項本機測試通過 · 核心程式與正式資料未公開</span></footer>
+<footer><a href="https://github.com/Evan0145/Regime-Faiss-Portfolio">Evan0145　/　GitHub ↗</a><span>81 項本機測試通過 · 核心程式與正式資料未公開</span></footer>
 <script>
+const controls=document.querySelectorAll('.choose button');
+for(const control of controls) control.onclick=()=>{
+  for(const item of controls){
+    item.setAttribute('aria-pressed',String(item===control));
+    document.getElementById(item.getAttribute('aria-controls')).hidden=item!==control;
+  }
+};
+
 const film=document.querySelector('video');
 const button=document.getElementById('play');
 button.onclick=()=>{if(film.paused){film.play().catch(()=>{film.focus()});film.scrollIntoView({block:'nearest'})}else film.pause()};
